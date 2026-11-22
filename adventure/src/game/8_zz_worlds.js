@@ -91,7 +91,7 @@ if(typeof HUBS==='object'&&HUBS.make&&HUBS.trips){
     {e:'⚡',n:'Modes',say:'Play modes! Race, fetch and bosses!',c:'#ffe0b2',fn:()=>openScreen('modes')},
     {e:'🏃',n:'Treasure Run',say:'Treasure run! Grab the stars!',c:'#ffcc80',fn:()=>openScreen('race')},
     {e:'🎾',n:'Doodle Fetch',say:'Doodle fetch! Throw the ball!',c:'#a5d6a7',fn:()=>openScreen('fetch')},
-    {e:'🥊',n:'Bosses',say:'Silly bosses! You cannot lose!',c:'#ef9a9a',fn:()=>openScreen('bosses')},
+    {e:'🥊',n:'Bosses',say:'Bosses! Dodge, then tap!',c:'#ef9a9a',fn:()=>openScreen('bosses')},
     {e:'🦋',n:'Badges',say:'Creature badges!',c:'#90caf9',fn:()=>openScreen('codex')}
   ]);
   HUBS.trips.tiles=()=>_tripT().concat([
@@ -130,8 +130,8 @@ XS.worlds={draw(){UI=[];softBg('#e8f5e9','#fff8e1');const land=W>H*1.15,bb=boyHe
 
 const MODE_TILES=[
   ['🏃','Treasure Run',()=>openScreen('race'),'#ffcc80','Race the clock and grab the stars!'],
-  ['🎾','Doodle Fetch',()=>openScreen('fetch'),'#a5d6a7','Throw it! Doodle will bring it back!'],
-  ['🥊','Boss Battles',()=>openScreen('bosses'),'#ef9a9a','Silly bosses! You cannot lose!'],
+  ['🎾','Doodle Fetch',()=>openScreen('fetch'),'#a5d6a7','Trickier throws as you go! Lead Doodle!'],
+  ['🥊','Boss Battles',()=>openScreen('bosses'),'#ef9a9a','Dodge the attacks, then tap the boss!'],
   ['🦋','Creature Badges',()=>openScreen('codex'),'#90caf9','Collect the goofy creatures!']
 ];
 XS.modes={draw(){UI=[];softBg('#fff8e1','#e3f2fd');const land=W>H*1.15,bb=boyHead('Play Modes','#e65100');
@@ -290,46 +290,106 @@ XS.race={upd(dt){if(!RC||RC.over){if(RC)RC.fin+=dt;return}RC.t-=dt;if(RC.t<=0)ra
     bigBack()}};
 
 // ---------- Doodle Fetch ----------
-let FT=null;
-SCR.fetch={open(){FT={ball:{x:W*0.5,y:H*0.4,vx:0,vy:0,air:0},doodle:{x:W*0.3,y:0},score:0,combo:0,cd:0,msg:0};boySay('Doodle Fetch! Tap to throw the ball!',3);AUD.setTheme('home')},close(){FT=null;AUD.setTheme('title')},
-  down(p){if(!FT||FT.ball.air)return;const b=FT.ball;b.air=1;b.vx=(p.x-b.x)*1.6;b.vy=(p.y-b.y)*1.6-80;AUD.SFX.hop();FT.cd=0}};
-XS.fetch={upd(dt){if(!FT)return;const b=FT.ball,d=FT.doodle,G=H*0.78;FT.cd+=dt;
-  if(b.air){b.vy+=700*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>=G){b.y=G;b.vy=0;b.vx*=0.4;if(Math.abs(b.vx)<20){b.air=0;b.vx=0}}}
-  const tx=b.air||Math.abs(b.x-d.x)>20?b.x:d.x,spd=b.air?320:220;d.x+=(tx-d.x)*Math.min(1,dt*spd/100);d.face=tx>d.x?1:-1;d.walk=Math.abs(tx-d.x)>8;
-  if(!b.air&&Math.abs(d.x-b.x)<30&&FT.cd>0.35){FT.score++;FT.combo++;boy().fetch=Math.max(boy().fetch||0,FT.score);save();b.x=W*0.5;b.y=H*0.42;AUD.SFX.treat();sHearts(d.x,G-80,6);boySay(pick(['Good boy, Doodle!','He got it!','Fetch!','What a catch!']),1);FT.cd=0}
-},
-  draw(){UI=[];if(!FT){bigBack();return}softBg('#c8e6c9','#fff8e1');const G=H*0.78;X.fillStyle='#81c784';X.fillRect(0,G,W,H-G);
-    const b=FT.ball,d=FT.doodle;X.save();X.translate(0,G);drawAlex(W*0.18,0,{t:T,face:1,st:FT.ball.air?'cheer':'idle',acc:heroAcc()});drawCat(d.x,0,{t:T,face:d.face||1,st:d.walk?'walk':'idle',acc:catAcc(),s:1});X.restore();
-    circ(b.x,b.y,16,'#ff8a65');circ(b.x-4,b.y-4,4,'#fff');
-    txt('Fetch!  '+FT.score+'   Best '+ (boy().fetch||0),W/2,TOP+80,24,'#2e7d32');
-    if(!b.air)txt('Tap anywhere to throw!',W/2,TOP+112,16,'#558b2f');
-    btn('fstg',0,0,W,H,()=>{}); // stage so uiTap sparkles; real throw is SCR.fetch.down
-    bigBack()}};
-// fetch stage button would steal the throw — don't register a full-screen btn; down already handles it
-XS.fetch.draw=function(){UI=[];if(!FT){bigBack();return}softBg('#c8e6c9','#fff8e1');const G=H*0.78;X.fillStyle='#81c784';X.fillRect(0,G,W,H-G);
-  const b=FT.ball,d=FT.doodle;X.save();X.translate(0,G);drawAlex(W*0.18,0,{t:T,face:1,st:FT.ball.air?'cheer':'idle',acc:heroAcc()});drawCat(d.x,0,{t:T,face:d.face||1,st:d.walk?'walk':'idle',acc:catAcc(),s:1});X.restore();
-  circ(b.x,b.y,16,'#ff8a65');circ(b.x-4,b.y-4,4,'#fff');
-  txt('Fetch!  '+FT.score+'   Best '+(boy().fetch||0),W/2,TOP+80,24,'#2e7d32');
-  if(!b.air)txt('Tap anywhere to throw!',W/2,TOP+112,16,'#558b2f');
-  bigBack()};
+// Pure difficulty helpers (also used by tests)
+function fetchLv(score){return Math.min(5,1+((score|0)/3|0))}
+function fetchRad(lv){return [0,50,42,34,28,24][lv]}
+function fetchSpd(lv){return [0,360,320,280,250,220][lv]}
+function fetchWind(lv){return [0,0,35,70,110,150][lv]}
+function fetchWinT(lv){return [0,0.90,0.75,0.62,0.50,0.40][lv]}
+function fetchObsN(lv){return [0,0,1,2,2,3][lv]}
+function fetchGrav(lv){return [0,700,740,800,860,920][lv]}
+function fetchMissMax(){return 5}
+function fetchCatch(dx,rad){return Math.abs(dx)<=rad}
+function fetchHitObs(bx,by,ox,oy,orad,brad){return Math.hypot(bx-ox,by-oy)<orad+brad}
 
-// ---------- Boss battles (goofy, can't lose) ----------
+let FT=null;
+function fetchResetBall(FT){const G=H*0.78;FT.ball={x:W*0.18+50,y:G-70,vx:0,vy:0,air:0};FT.wait=0;FT.cd=0}
+function fetchSpawnObs(FT){const lv=fetchLv(FT.score),need=fetchObsN(lv),G=H*0.78,kinds=[
+  {ic:'🐦',h:0.42,spd:160,r:22,k:'bird'},
+  {ic:'🐿️',h:0.78,spd:140,r:20,k:'squirrel'},
+  {ic:'🥏',h:0.52,spd:200,r:18,k:'frisbee'},
+  {ic:'🎈',h:0.38,spd:90,r:20,k:'balloon'}
+];
+  while(FT.obs.length<need){const K=kinds[(FT.obs.length+FT.score)%kinds.length],dir=R()<0.5?1:-1;
+    FT.obs.push({ic:K.ic,k:K.k,r:K.r,y0:(K.h===0.78?G-8:H*K.h),y:(K.h===0.78?G-8:H*K.h),x:dir>0?INL-30:W-INR+30,vx:dir*(K.spd+lv*18),bob:R()*6})}
+}
+function fetchMiss(why){if(!FT||FT.over)return;FT.combo=0;FT.misses++;FT.wait=0;AUD.SFX.boing();boySay(why||'Almost! Try another throw!',1.4);fetchResetBall(FT);
+  if(FT.misses>=fetchMissMax()){FT.over=1;FT.fin=0;AUD.SFX.bossDown();boySay('Round over! Best catch streak: '+(boy().fetch||0)+'. Try again!',3)}}
+function fetchCatchBall(){if(!FT||FT.over)return;const d=FT.doodle,G=H*0.78,prev=fetchLv(FT.score);FT.score++;FT.combo++;boy().fetch=Math.max(boy().fetch||0,FT.score);save();AUD.SFX.treat();sHearts(d.x,G-80,6);
+  boySay(FT.combo>=3?pick(['Combo! Doodle is on fire!','Nice throw, Alex!','What a catch!']):pick(['Good boy, Doodle!','He got it!','Fetch!','What a catch!']),1);
+  if(fetchLv(FT.score)>prev)boySay('Getting trickier! Level '+fetchLv(FT.score)+'!',1.6);
+  fetchResetBall(FT)}
+
+SCR.fetch={open(){FT={ball:{x:W*0.18+50,y:H*0.78-70,vx:0,vy:0,air:0},doodle:{x:W*0.42,y:0,face:1,walk:0},score:0,combo:0,cd:0,misses:0,wait:0,over:0,fin:0,obs:[],t:0,windPh:R()*6};boySay('Doodle Fetch! Tap where you want the ball to go. It gets trickier!',3);AUD.setTheme('home')},close(){FT=null;AUD.setTheme('title')},
+  down(p){if(!FT||FT.over||FT.ball.air||FT.wait>0||FT.cd<0.2)return;const b=FT.ball,lv=fetchLv(FT.score),spread=(lv-1)*10;b.air=1;b.vx=(p.x-b.x)*1.55+rr(-spread,spread);b.vy=(p.y-b.y)*1.55-90+rr(-spread*0.4,spread*0.4);AUD.SFX.hop();FT.cd=0;FT.wait=0}};
+XS.fetch={upd(dt){if(!FT)return;if(FT.over){FT.fin+=dt;return}const b=FT.ball,d=FT.doodle,G=H*0.78,lv=fetchLv(FT.score);FT.t+=dt;FT.cd+=dt;fetchSpawnObs(FT);
+  const wind=fetchWind(lv)*Math.sin(FT.t*1.6+FT.windPh);
+  if(b.air){b.vy+=fetchGrav(lv)*dt;b.vx+=wind*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.x<INL+12){b.x=INL+12;b.vx=Math.abs(b.vx)*0.45}if(b.x>W-INR-12){b.x=W-INR-12;b.vx=-Math.abs(b.vx)*0.45}
+    if(b.y>=G){b.y=G;b.vy=0;b.vx*=(lv>=4?0.22:0.4);if(Math.abs(b.vx)<(lv>=4?28:20)){b.air=0;b.vx=0;FT.wait=fetchWinT(lv)}}}
+  for(const o of FT.obs){o.x+=o.vx*dt;o.y=(o.y0||o.y)+Math.sin(FT.t*3+o.bob)*10;if((o.vx>0&&o.x>W-INR+40)||(o.vx<0&&o.x<INL-40)){o.vx*=-1;o.x=clamp(o.x,INL-40,W-INR+40)}
+    if(b.air&&fetchHitObs(b.x,b.y,o.x,o.y,o.r,16)){AUD.SFX.splat();fetchMiss(o.k==='squirrel'?'The squirrel got it!':'It bounced off! Try again!');return}}
+  const tx=b.air||Math.abs(b.x-d.x)>12?b.x:d.x,spd=fetchSpd(lv),dx=tx-d.x,step=Math.sign(dx)*Math.min(Math.abs(dx),spd*dt);
+  d.x=clamp(d.x+step,INL+20,W-INR-20);d.face=dx>0?1:-1;d.walk=Math.abs(dx)>8;
+  if(!b.air&&FT.wait>0){if(fetchCatch(d.x-b.x,fetchRad(lv))){fetchCatchBall();return}FT.wait-=dt;if(FT.wait<=0)fetchMiss('Doodle missed it! Throw again!')}
+},
+  draw(){UI=[];if(!FT){bigBack();return}softBg('#c8e6c9','#fff8e1');const G=H*0.78,lv=fetchLv(FT.score||0);X.fillStyle='#81c784';X.fillRect(0,G,W,H-G);
+    // grass dashes
+    X.strokeStyle='rgba(46,125,50,0.25)';X.lineWidth=2;for(let x=INL;x<W-INR;x+=28){X.beginPath();X.moveTo(x,G+10);X.lineTo(x+10,G+4);X.stroke()}
+    const b=FT.ball,d=FT.doodle;
+    for(const o of (FT.obs||[]))txt(o.ic,o.x,o.y-(o.k==='squirrel'||o.k==='bush'?8:0),32,'#000');
+    X.save();X.translate(0,G);drawAlex(W*0.18,0,{t:T,face:1,st:b&&b.air?'cheer':'idle',acc:heroAcc()});if(d)drawCat(d.x,0,{t:T,face:d.face||1,st:d.walk?'walk':'idle',acc:catAcc(),s:1});X.restore();
+    if(b){circ(b.x,b.y,16,'#ff8a65');circ(b.x-4,b.y-4,4,'#fff')}
+    const ph=Math.max(48,PT(40));pill(W-INR-300,TOP+12,140,ph,'Lv '+lv,'#43a047',20);pill(W-INR-150,TOP+12,138,ph,'Miss '+(FT.misses||0)+'/'+fetchMissMax(),'#ef6c00',18);
+    txt('Fetch!  '+(FT.score||0)+(FT.combo>=2?'  ×'+FT.combo:'')+'   Best '+(boy().fetch||0),W/2,TOP+88,24,'#2e7d32');
+    if(FT.over){const s=back(FT.fin*2),w=Math.min(W-40,420),h=220;X.save();X.translate(W/2,H*0.42);X.scale(s,s);X.fillStyle='#fff';rrect(-w/2,-h/2,w,h,24);X.fill();txt('Round over!',0,-50,30,'#e65100');txt('Catches: '+FT.score+'   Best '+(boy().fetch||0),0,4,20,'#2e7d32');X.restore();
+      const bh=Math.max(56,PT(46));pill(W/2-110,H*0.64,220,bh,'↻ Again','#43a047',22);btn('fta',W/2-110,H*0.64,220,bh,()=>openScreen('fetch'))}
+    else if(!b.air)txt('Tap where you want the ball to go!',W/2,TOP+118,16,'#558b2f');
+    bigBack()}};
+
+// ---------- Boss battles (dodge, then punish; phase 2 at half HP) ----------
+function bossP2(hp,need){return (hp|0)>=Math.ceil((need||1)/2)}
+function bossTeleT(tele,p2){return Math.max(0.42,(tele||0.85)-(p2?0.28:0))}
+function bossOpenT(open,p2){return Math.max(0.70,(open||1.3)-(p2?0.28:0))}
+function bossCanHit(st){return st==='open'}
+function bossInDanger(lane,danger){return !!(danger&&danger[lane])}
+function bossSweepLane(dir,elapsed,dur){const t=dur<=0?1:clamp(elapsed/dur,0,1);const seq=dir>=0?[0,1,2]:[2,1,0];return seq[Math.min(2,(t*3)|0)]}
+
 const BOSSES=[
-  {k:'dino',n:'T-Rex Tim',ic:'🦕',line:'Roar! Feed me tacos!',hit:'Yum! Another taco!',win:'Tim is full! You win, Alex!',need:5,item:'🌮'},
-  {k:'volc',n:'Mount Toot',ic:'🌋',line:'TOOT! Plug my burps!',hit:'Pffft! Corked!',win:'The mountain is quiet! Nice work, Alex!',need:5,item:'cork'},
-  {k:'space',n:'King Blorp',ic:'👽',line:'Blorp! Tickle my moon belly!',hit:'Hee hee blorp!',win:'Blorp is giggling too hard to fight! You win!',need:5,item:'✨'},
-  {k:'pirate',n:'Captain Tootbeard',ic:'🏴‍☠️',line:'Fire the confetti cannons, ye landlubber!',hit:'Boom! Party!',win:'The captain throws a pizza party! You win, Alex!',need:5,item:'🎉'},
-  {k:'castle',n:'Sir Farts-a-Lot',ic:'🛡️',line:'A pillow fight, good sir!',hit:'Pffft! Honk!',win:'The knight yields! Also he tooted. You win!',need:5,item:'pillow'},
-  {k:'robot',n:'Mega Toaster 9000',ic:'🍞',line:'Insert bread! I mean, butter me!',hit:'Pop! Toast!',win:'The toaster pops a mountain of toast! You win, Alex!',need:5,item:'🧈'}
+  {k:'dino',n:'T-Rex Tim',ic:'🦕',line:'Roar! Dodge my stomp, then feed me tacos!',hit:'Yum! Another taco!',win:'Tim is full! You win, Alex!',lose:'Tim burped you off the field! Try again!',need:8,item:'🌮',tele:0.90,open:1.35,pat:'stomp'},
+  {k:'volc',n:'Mount Toot',ic:'🌋',line:'TOOT! Dodge the burps, then cork me!',hit:'Pffft! Corked!',win:'The mountain is quiet! Nice work, Alex!',lose:'Too many toots! Try again, Alex!',need:8,item:'cork',tele:0.82,open:1.25,pat:'lanes'},
+  {k:'space',n:'King Blorp',ic:'👽',line:'Blorp! Dodge my moon belly, then tickle!',hit:'Hee hee blorp!',win:'Blorp is giggling too hard to fight! You win!',lose:'Blorp bounced you to the moon! Try again!',need:9,item:'✨',tele:0.74,open:1.15,pat:'sweep'},
+  {k:'pirate',n:'Captain Tootbeard',ic:'🏴‍☠️',line:'Dodge the confetti cannons, then party!',hit:'Boom! Party!',win:'The captain throws a pizza party! You win, Alex!',lose:'Walk the pizza plank! Try again!',need:9,item:'🎉',tele:0.68,open:1.05,pat:'lanes'},
+  {k:'castle',n:'Sir Farts-a-Lot',ic:'🛡️',line:'A pillow fight! Dodge the swipes!',hit:'Pffft! Honk!',win:'The knight yields! Also he tooted. You win!',lose:'Pillow KO! Try again, Alex!',need:10,item:'pillow',tele:0.60,open:0.98,pat:'sweep'},
+  {k:'robot',n:'Mega Toaster 9000',ic:'🍞',line:'Toast incoming! Butter me when I cool!',hit:'Pop! Toast!',win:'The toaster pops a mountain of toast! You win, Alex!',lose:'You got toasted! Try again!',need:10,item:'🧈',tele:0.55,open:0.90,pat:'lanes'}
 ];
 let BS=null;
-function bossOpen(k){if(!worldOpen(k)&&!pdata(k).sticker){boySay('Explore that world first!',2);return}const spec=BOSSES.find(b=>b.k===k);BS={...spec,hp:0,t:0,pop:0,over:0,fin:0,shake:0};openScreen('boss');boySay(spec.line,3);AUD.setTheme('boss')}
-SCR.bosses={open(){boySay('Pick a silly boss! You cannot lose!',2)}};
-SCR.boss={open(){if(!BS)BS={...BOSSES[0],hp:0,t:0,pop:0,over:0,fin:0,shake:0}},close(){BS=null;AUD.setTheme('title')},
-  down(p){if(!BS||BS.over)return;BS.hp++;BS.pop=1;BS.shake=0.25;AUD.SFX.hop();sSpark(W/2,H*0.42,14);boySay(BS.hit,1);if(BS.hp>=BS.need)bossWin()}};
-function bossWin(){BS.over=1;BS.fin=0;boy().mode.boss[BS.k]=1;if(BS.k==='space'&&!SAVE.un.rocket){SAVE.un.rocket=1;SAVE.wear.rocket=1}if(BS.k==='robot'&&!SAVE.un.mech){SAVE.un.mech=1;SAVE.wear.mech=1}save();AUD.SFX.sticker();sConf(50);boySay(BS.win,3)}
+function bossLaneX(i){const x0=INL+70,x1=W-INR-70;return x0+(x1-x0)*(i/2)}
+function bossGround(){return H*0.80}
+function bossChooseAtk(bs){const p2=bs.p2,pat=bs.pat;bs.hitThis=0;bs.swp=null;bs.danger=[0,0,0];
+  if(pat==='stomp'){if(!p2){bs.danger[1]=1}else if(bs.atkN%2){bs.danger[0]=1;bs.danger[2]=1}else bs.danger[1]=1}
+  else if(pat==='sweep'){bs.swp={dir:bs.atkN%2?1:-1,dur:p2?0.70:0.95,t:0};bs.danger[bossSweepLane(bs.swp.dir,0,bs.swp.dur)]=1}
+  else { // lanes
+    const n=p2?2:1,order=[0,1,2];for(let i=order.length-1;i>0;i--){const j=(R()*(i+1))|0;[order[i],order[j]]=[order[j],order[i]]}
+    for(let i=0;i<n;i++)bs.danger[order[i]]=1;if(p2&&bs.atkN%3===0){bs.danger=[1,1,1];bs.danger[(R()*3)|0]=0}
+  }
+}
+function bossStartTele(){if(!BS)return;BS.st='tele';BS.atkN=(BS.atkN||0)+1;bossChooseAtk(BS);BS.timer=bossTeleT(BS.tele,BS.p2);AUD.SFX.warn();BS.flash=1}
+function bossHurt(){if(!BS||BS.iFrames>0||BS.over||BS.lost)return;BS.lives--;BS.iFrames=1.05;BS.shake=0.35;BS.hitThis=1;AUD.SFX.hurt();sSpark(bossLaneX(BS.lane),bossGround()-40,10);boySay(pick(['Ouch! Dodge next time!','Whoa! Move to a safe spot!','Almost got toasted!']),1);
+  if(BS.lives<=0){BS.lost=1;BS.over=0;BS.fin=0;AUD.SFX.bossDown();boySay(BS.lose,3)}}
+function bossHit(){if(!BS||BS.over||BS.lost||!bossCanHit(BS.st)||BS.hitCd>0)return;BS.hp++;BS.hitCd=0.50;BS.pop=1;BS.shake=0.2;AUD.SFX.bossHit();sSpark(W/2,H*0.42,12);boySay(BS.hit,1);
+  if(!BS.p2&&bossP2(BS.hp,BS.need)){BS.p2=1;BS.ann=1.5;AUD.SFX.roar();boySay('Uh-oh! Here comes phase 2!',2)}
+  if(BS.hp>=BS.need)bossWin()}
+function bossOpen(k){if(!worldOpen(k)&&!pdata(k).sticker){boySay('Explore that world first!',2);return}const spec=BOSSES.find(b=>b.k===k);BS={...spec,hp:0,t:0,pop:0,over:0,lost:0,fin:0,shake:0,lives:3,maxLives:3,lane:1,st:'open',timer:spec.open+0.4,hitCd:0,iFrames:0,danger:[0,0,0],flash:0,p2:0,ann:0,atkN:0,swp:null,hitThis:0};openScreen('boss');boySay(spec.line,3);AUD.setTheme('boss')}
+SCR.bosses={open(){boySay('Dodge the attacks, then tap the boss!',2)}};
+SCR.boss={open(){if(!BS)bossOpen('dino')},close(){BS=null;AUD.setTheme('title')},
+  down(p){if(!BS||BS.over||BS.lost)return;const G=bossGround();
+    if(p.y>G-30){const x0=INL+70,x1=W-INR-70,t=x1===x0?0.5:clamp((p.x-x0)/(x1-x0),0,1);BS.lane=t<0.33?0:t>0.67?2:1;AUD.SFX.hop();return}
+    if(p.y>TOP+130){if(bossCanHit(BS.st))bossHit();else AUD.SFX.boing()}},
+  key(code){if(!BS||BS.over||BS.lost)return;if(code==='ArrowLeft'||code==='KeyA')BS.lane=Math.max(0,BS.lane-1);if(code==='ArrowRight'||code==='KeyD')BS.lane=Math.min(2,BS.lane+1)}};
+function bossWin(){BS.over=1;BS.lost=0;BS.fin=0;boy().mode.boss[BS.k]=1;if(BS.k==='space'&&!SAVE.un.rocket){SAVE.un.rocket=1;SAVE.wear.rocket=1}if(BS.k==='robot'&&!SAVE.un.mech){SAVE.un.mech=1;SAVE.wear.mech=1}save();AUD.SFX.sticker();sConf(50);boySay(BS.win,3)}
 XS.bosses={draw(){UI=[];softBg('#fff8e1','#ffe0b2');boyHead('Boss Battles','#c62828');
-  txt('Tap the boss! Feed, tickle, cork or pillow-fight. You cannot lose.',W/2,TOP+110,15,'#6d4c41');
+  txt('Dodge to a safe spot, then tap the boss. Phase 2 starts at half health!',W/2,TOP+110,15,'#6d4c41');
   const land=W>H*1.15,cols=land?3:2,tw=Math.min(170,(W-INL-INR-36)/cols),gap=12,top=TOP+140;
   BOSSES.forEach((b,i)=>{const c=i%cols,r=(i/cols)|0,x=W/2-(cols*tw+(cols-1)*gap)/2+c*(tw+gap),y=top+r*(tw*0.8+gap),won=!!boy().mode.boss[b.k],open=worldOpen(b.k)||pdata(b.k).sticker;
     X.fillStyle=open?(won?'#c8e6c9':'#ffcdd2'):'#e0e0e0';rrect(x,y,tw,tw*0.72,18);X.fill();
@@ -337,15 +397,31 @@ XS.bosses={draw(){UI=[];softBg('#fff8e1','#ffe0b2');boyHead('Boss Battles','#c62
     if(won)txt('✓ Won!',x+tw/2,y+tw*0.64,12,'#2e7d32');
     btn('bs'+b.k,x,y,tw,tw*0.72,()=>open?bossOpen(b.k):boySay('Explore that world first!',2))});
   bigBack()}};
-XS.boss={upd(dt){if(!BS)return;BS.t+=dt;BS.pop=Math.max(0,BS.pop-dt*4);BS.shake=Math.max(0,BS.shake-dt);if(BS.over)BS.fin+=dt},
-  draw(){UI=[];if(!BS){bigBack();return}softBg('#fff8e1','#e3f2fd');const sh=(BS.shake?rr(-6,6):0);
-    txt(BS.n,W/2,TOP+80,30,'#c62828');txt(BS.line,W/2,TOP+112,16,'#6d4c41');
-    const cx=W/2+sh,cy=H*0.46,sc=1.6+BS.pop*0.3;X.save();X.translate(cx,cy+30);X.scale(sc,sc);if(BS.k==='dino')boyNPC('trex',BS.t,0);else txt(BS.ic,0,-30,72,'#000');X.restore();
-    for(let i=0;i<BS.need;i++){const x=W/2-(BS.need*28)/2+i*28+14,y=H*0.68;circ(x,y,12,i<BS.hp?'#81c784':'#eee');if(i<BS.hp)txt('✓',x,y+1,12,'#fff')}
-    txt('Tap '+BS.n+'!',W/2,H*0.76,20,'#ef6c00');
-    if(BS.over){const s=back(BS.fin*2),w=Math.min(W-40,400),h=200;X.save();X.translate(W/2,H*0.4);X.scale(s,s);X.fillStyle='#fff';rrect(-w/2,-h/2,w,h,24);X.fill();txt('You win!',0,-36,32,'#2e7d32');txt(BS.win,0,16,16,'#6a1b9a');X.restore()}
-    // Alex + Doodle cheering in the corner
-    X.save();X.translate(INL+70,H-Math.max(BOT,8)-20);drawAlex(0,0,{t:T,face:1,st:'cheer',acc:heroAcc()});drawCat(70,0,{t:T,st:'idle',acc:catAcc(),s:0.9});X.restore();
+XS.boss={upd(dt){if(!BS)return;BS.t+=dt;BS.pop=Math.max(0,BS.pop-dt*4);BS.shake=Math.max(0,BS.shake-dt);BS.hitCd=Math.max(0,BS.hitCd-dt);BS.iFrames=Math.max(0,BS.iFrames-dt);BS.ann=Math.max(0,BS.ann-dt);BS.flash=Math.max(0,BS.flash-dt*2);
+  if(BS.over||BS.lost){BS.fin+=dt;return}
+  if(BS.st==='atk'&&BS.swp){BS.swp.t+=dt;BS.danger=[0,0,0];BS.danger[bossSweepLane(BS.swp.dir,BS.swp.t,BS.swp.dur)]=1}
+  if(BS.st==='atk'&&bossInDanger(BS.lane,BS.danger))bossHurt();
+  BS.timer-=dt;if(BS.timer>0)return;
+  if(BS.st==='open')bossStartTele();
+  else if(BS.st==='tele'){BS.st='atk';BS.timer=BS.swp?(BS.swp.dur||0.9):(BS.p2?0.55:0.70);if(BS.pat==='dino'||BS.pat==='stomp')AUD.SFX.roar();else if(BS.pat==='sweep')AUD.SFX.whoosh();else AUD.SFX.honk()}
+  else {BS.st='open';BS.timer=bossOpenT(BS.open,BS.p2);BS.danger=[0,0,0];BS.swp=null}},
+  draw(){UI=[];if(!BS){bigBack();return}softBg(BS.p2?'#ffe0e0':'#fff8e1','#e3f2fd');const sh=(BS.shake?rr(-6,6):0),G=bossGround();
+    txt(BS.n+(BS.p2?'  ·  Phase 2':''),W/2,TOP+80,28,'#c62828');
+    const hint=BS.lost||BS.over?'':BS.st==='tele'?'Dodge! Move to a safe spot!':BS.st==='atk'?'Look out!': 'Tap '+BS.n+'!';
+    if(hint)txt(hint,W/2,TOP+110,16,BS.st==='atk'?'#c62828':'#6d4c41');
+    // hearts + hp
+    for(let i=0;i<BS.maxLives;i++)heartP(W-INR-24-i*28,TOP+36,13,i<BS.lives?'#e53935':'#ef9a9a');
+    const barW=Math.min(280,W-INL-INR-80),barX=W/2-barW/2,barY=TOP+130;X.fillStyle='#eee';rrect(barX,barY,barW,14,7);X.fill();X.fillStyle='#e53935';rrect(barX,barY,barW*clamp(1-BS.hp/BS.need,0,1),14,7);X.fill();txt((BS.need-BS.hp)+' HP',W/2,barY+7,11,'#fff',{st:'#000',sw:3});
+    // danger lanes
+    for(let i=0;i<3;i++){const x=bossLaneX(i),hot=BS.danger[i],col=hot?(BS.st==='atk'?'rgba(229,57,53,0.45)':'rgba(255,193,7,0.40)'):'rgba(255,255,255,0.35)';
+      X.fillStyle=col;rrect(x-56,G-14,112,36,16);X.fill();if(hot)txt(BS.st==='atk'?'💥':'!',x,G+4,18,'#c62828')}
+    const cx=W/2+sh,cy=H*0.44,sc=1.55+BS.pop*0.3;X.save();X.translate(cx,cy+20);X.scale(sc,sc);if(BS.k==='dino')boyNPC('trex',BS.t,0);else txt(BS.ic,0,-30,72,'#000');X.restore();
+    // Alex in his lane (flash during i-frames)
+    if(!(BS.iFrames>0&&((BS.t*16)|0)%2)){X.save();X.translate(bossLaneX(BS.lane),G);drawAlex(0,0,{t:T,face:1,st:BS.st==='atk'?'jump':(BS.over?'cheer':'idle'),acc:heroAcc()});X.restore()}
+    X.save();X.translate(INL+50,G);drawCat(0,0,{t:T,st:BS.over?'idle':'idle',acc:catAcc(),s:0.8});X.restore();
+    if(BS.ann>0){X.globalAlpha=Math.min(1,BS.ann*2);txt('PHASE 2!',W/2,H*0.28,40,'#c62828',{st:'#fff',sw:8});X.globalAlpha=1}
+    if(BS.over||BS.lost){const s=back(BS.fin*2),w=Math.min(W-40,420),h=210;X.save();X.translate(W/2,H*0.38);X.scale(s,s);X.fillStyle='#fff';rrect(-w/2,-h/2,w,h,24);X.fill();txt(BS.over?'You win!':'Try again!',0,-40,32,BS.over?'#2e7d32':'#c62828');txt(BS.over?BS.win:BS.lose,0,16,16,'#6a1b9a');X.restore();
+      const bh=Math.max(56,PT(46));pill(W/2-110,H*0.62,220,bh,'↻ Again','#ef6c00',22);btn('bsa',W/2-110,H*0.62,220,bh,()=>bossOpen(BS.k))}
     bigBack()}};
 
 // ---------- world minigames (simple tap games, can't lose) ----------
