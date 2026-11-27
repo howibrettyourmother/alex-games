@@ -17,3 +17,8 @@ Each intro is one pre-mixed track (loudness-normalized to about -16 LUFS, true p
 | Jet flyby with afterburner (Saab J35D Draken) | https://commons.wikimedia.org/wiki/File:WWS_SaabJ35DDraken8211passingtwotimes.ogg (Work With Sounds / Torsten Nilsson) | CC BY 4.0 |
 
 Tile chimes are synthesized tones. Voice clips are Piper TTS (offline).
+
+## Alex's Amazing Mazes (mazes/)
+- Intro song and four world loops (Dino Jungle, Pirate Cove, Space Station, Robot Factory): ElevenLabs Music v2.5, generated Nov 27, 2026.
+- Voice lines: Kokoro TTS (am_puck for Alex, am_michael narrator). SFX: shared kids pack from adventure/.
+- Alex and Doodle art: the same vector character code as Alex & Doodle's Big Adventure. Tile art: AI-generated cartoon (no real photos).
