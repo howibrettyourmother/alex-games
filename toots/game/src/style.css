@@ -64,3 +64,4 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:
 .banner{font:400 min(13vh,10vw) Bangers,sans-serif;color:#ffe14d;-webkit-text-stroke:.05em #111;paint-order:stroke fill;text-shadow:.05em .06em 0 #111;letter-spacing:.05em;text-align:center;animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.2) rotate(-10deg)}70%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1)}}
 #offl{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+.off{filter:grayscale(1);opacity:.35}
