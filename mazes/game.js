@@ -24,7 +24,7 @@ let seed=1;const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483
 const KID=(Q.match(/[?&]kid=(alex|zoe)\b/)||[])[1]||'alex';
 const SKEY='aam_'+KID+'_v1';
 const SAVE=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}
-  return Object.assign({lv:{},wear:{cape:1},dwear:{},trail:'',mathLvl:0,mathStreak:0,mathMiss:0,chests:0,secrets:0,gems:0,muted:0,music:1,seen:{}},s)})();
+  return Object.assign({lv:{},wear:{cape:1},dwear:{},trail:'',chests:0,secrets:0,gems:0,muted:0,music:1,seen:{}},s)})();
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
 window.hubSave=persist;addEventListener('pagehide',persist);
 // ---------- audio ----------
@@ -42,9 +42,9 @@ function unlockAudio(){const c=actx();if(!c)return;if(c.state!=='running'){try{c
 function load(name,url){if(AU.buf[name])return Promise.resolve(AU.buf[name]);const c=actx();if(!c)return Promise.resolve(null);
   if(AU.buf['_p'+name])return AU.buf['_p'+name];
   return AU.buf['_p'+name]=fetch(url).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>AU.buf[name]=b).catch(()=>null)}
-const SFX=['collect','correct','wrong','win','levelup','boing','thud','pop','sparkle','star','whoosh','jump','ui_click','ui_tap','count_tick'];
+const SFX=['collect','wrong','win','levelup','boing','thud','pop','sparkle','star','whoosh','jump','ui_click','ui_tap'];
 const VOX=['a_go','a_go2','a_key','a_key2','a_door','a_bonk','a_bonk2','a_speed','a_shield','a_sniff','a_freeze','a_secret','a_win','a_win2','a_allgems','a_fast','a_chest','a_chestok','a_hurry','a_magnet','a_boss',
- 'n_title','n_w1','n_w2','n_w3','n_w4','n_findkey','n_chestq','n_tryagain','n_unlock','n_worlddone','n_alldone','n_paused','n_timeup','n_pick','n_closet','n_bossmaze'];
+ 'n_title','n_w1','n_w2','n_w3','n_w4','n_findkey','n_unlock','n_worlddone','n_alldone','n_paused','n_timeup','n_pick','n_closet','n_bossmaze'];
 const MUS={intro:['music/intro.m4a',0,0],jungle:['music/jungle.m4a',1,48],pirate:['music/pirate.m4a',1,48],space:['music/space.m4a',1,48],robot:['music/robot.m4a',1,48]};
 function preloadAll(){SFX.forEach(n=>load('s_'+n,'sfx/'+n+'.mp3'));VOX.forEach(n=>load('v_'+n,'voice/'+n+'.mp3'));Object.keys(MUS).forEach(n=>load('m_'+n,MUS[n][0]))}
 const sfxLast={};
@@ -357,7 +357,7 @@ function drawGem(x,y,s,t,c){X.save();X.translate(x,y+Math.sin(t*3+x)*2*s);X.scal
 function drawChest(x,y,s,t,openA){X.save();X.translate(x,y);X.scale(s,s);ell(0,14,22,5,'rgba(0,0,0,0.2)');
  X.fillStyle='#8d5524';rrect(-20,-6,40,20,4);X.fill();X.fillStyle='#ffca28';X.fillRect(-20,-1,40,4);X.fillRect(-3,-6,6,20);
  X.save();X.translate(0,-6);X.rotate(-openA*0.9);X.fillStyle='#a1662f';rrect(-20,-12,40,13,6);X.fill();X.fillStyle='#ffca28';X.fillRect(-3,-12,6,13);X.restore();
- if(openA<0.1){X.fillStyle='#5d4037';rrect(-5,0,10,9,2);X.fill();txt('?',0,4,9,'#ffeb3b',{wt:'900 '})}
+ if(openA<0.1){X.fillStyle='#5d4037';rrect(-5,0,10,9,2);X.fill();circ(0,3,2,'#ffeb3b');X.fillStyle='#ffeb3b';X.fillRect(-1,3,2,4)}else{X.globalAlpha=Math.min(1,openA);circ(0,-8,14*openA,'rgba(255,241,118,0.55)');for(let i=0;i<3;i++)drawGem(-9+i*9,-6-openA*4-(i===1?3:0),0.55,t,['#e53935','#1e88e5','#43a047'][i]);X.globalAlpha=1}
  const gl=0.5+Math.sin(t*4)*0.5;circ(-14,-18,2+gl*2,'rgba(255,255,200,'+(0.5*gl)+')');star5(16,-16,3+gl*2,'#fff59d');X.restore()}
 function drawPower(x,y,s,t,k){X.save();X.translate(x,y+Math.sin(t*4)*3*s);X.scale(s,s);const col={speed:'#ff7043',shield:'#29b6f6',freeze:'#80deea',sniff:'#ffb74d',magnet:'#ef5350'}[k];
  circ(0,0,17+Math.sin(t*6)*1.5,'rgba(255,255,255,0.5)');circ(0,0,15,col);circ(-4,-5,4,'rgba(255,255,255,0.5)');
@@ -554,7 +554,8 @@ function drawPlay(){const P=L.P,G=L.G,t=L.t;
  if(L.M.sec&&!L.trophy){const [px,py]=cellPx(L.M.sec.x,L.M.sec.y);if(L.M.crack.open)drawTrophy(px,py,s*1.1,t);else{X.globalAlpha=0.0;X.globalAlpha=1}}
  P.gems.forEach(gm=>{if(gm.got)return;const [px,py]=cellPx(gm.mx!=null?gm.mx:gm.x,gm.my!=null?gm.my:gm.y);drawGem(px,py,s*1.05,t,gm.c)});
  P.pw.forEach(p=>{if(p.got)return;const [px,py]=cellPx(p.x,p.y);drawPower(px,py,s*1.15,t,p.t)});
- if(P.chest){const [px,py]=cellPx(P.chest.x,P.chest.y);drawChest(px,py+4*s,s*1.05,t,P.chest.done?1:0)}
+ if(P.chest){const [px,py]=cellPx(P.chest.x,P.chest.y);const ch=P.chest,oa=ch.done?Math.min(1,(T-(ch.at||0))/0.45):0,ot=ch.done?T-(ch.at||0):0;const hop=ch.done&&ot<0.6?Math.sin(ot/0.6*Math.PI)*10*s:0;drawChest(px,py+4*s-hop,s*1.05*(1+(ch.done&&ot<0.35?Math.sin(ot/0.35*Math.PI)*0.25:0)),t,oa);
+  if(ch.fly&&ot<1.6){const k=Math.max(0,ot-0.38);ch.fly.forEach(g=>{const gx=px+g.vx*k*60*s,gy=py-20*s+(g.vy*k*60+0.5*9*k*k*60)*s;X.globalAlpha=Math.max(0,1-k/1.2);drawGem(gx,gy,s*1.1,t,g.c);X.globalAlpha=1})}}
  P.keys.forEach(k=>{if(k.got)return;const [px,py]=cellPx(k.x,k.y);drawKey(px,py,s*1.15,t)});
  // characters, sorted by y
  const ents=[];P.en.forEach(e=>{if(e.poof>0)return;ents.push({y:e.fy,f:()=>{const [px,py]=cellPx(e.fx,e.fy);X.save();X.translate(px,py+G.F*0.32);const lx=clamp(L.fx-e.fx,-1,1)*(e.face||1),ly=clamp(L.fy-e.fy,-1,1);drawEnemy(e,e.t,s*(e.boss?1.45:0.95),L.pw.freeze>0,lx,ly);X.restore()}})});
@@ -685,40 +686,12 @@ function drawPause(){dim();const [x,y]=card(460,430);txt('Paused',SW/2,y+56,44,'
  pill(x+60,y+186,340,62,'↻ Start Over','#fb8c00',()=>{sfx('ui_click');overlay=null;startLevel(L.sp.w,L.sp.l)},{fs:26});
  pill(x+60,y+260,340,62,'🗺 Pick a Maze','#5c6bc0',()=>{goMap()},{fs:26});
  pill(x+60,y+334,160,58,SAVE.music?'🎵 On':'🎵 Off','#8e24aa',()=>setMusic(!SAVE.music),{fs:24});pill(x+240,y+334,160,58,SAVE.muted?'🔇 Off':'🔊 On','#00897b',()=>setMuted(!SAVE.muted),{fs:24})}
-// --- optional puzzle chest (never blocks progress) ---
-function openChest(){const q=makeQ(SAVE.mathLvl||0);overlay={k:'chest',q,tries:0,t:0,wrong:{},ok:false};sfx('sparkle');say('a_chest',true);setTimeout(()=>{if(overlay&&overlay.k==='chest'&&!overlay.ok)say('n_chestq')},1300)}
-function ri(a,b){return a+Math.floor(R()*(b-a+1))}
-function makeQ(lv){let q;const r=R();
- if(lv<=0){const a=ri(1,6),b=ri(1,5);q={q:a+' + '+b+' = ?',ans:a+b,pics:[a,b],hint:'Count all the gems!'}}
- else if(lv===1){if(r<0.5){const a=ri(5,12),b=ri(2,8);q={q:a+' + '+b+' = ?',ans:a+b,hint:'Start at '+a+' and count up '+b+'.'}}else{const a=ri(8,20),b=ri(2,Math.min(9,a-1));q={q:a+' − '+b+' = ?',ans:a-b,hint:'Start at '+a+' and count back '+b+'.'}}}
- else if(lv===2){if(r<0.5){const a=ri(3,10),b=ri(2,9);q={q:a+' + ? = '+(a+b),ans:b,hint:'Count up from '+a+' to '+(a+b)+'.'}}else{const st=ri(1,6),d=ri(2,3);q={q:st+', '+(st+d)+', '+(st+2*d)+', ?',ans:st+3*d,hint:'It goes up by '+d+' each time.'}}}
- else if(lv===3){if(r<0.35){const a=ri(11,44),b=ri(11,44);const a1=a-a%10+Math.min(a%10,4),b1=b-b%10+Math.min(b%10,5);q={q:a1+' + '+b1+' = ?',ans:a1+b1,hint:'Add the tens, then add the ones.'}}
-  else if(r<0.65){const d=R()<0.5?5:10,st=d*ri(1,5);q={q:st+', '+(st+d)+', '+(st+2*d)+', ?',ans:st+3*d,hint:'Skip count by '+d+'s!'}}
-  else{const g=ri(2,4),n=ri(2,5);q={q:g+' bags with '+n+' gems each. How many gems?',ans:g*n,groups:[g,n],hint:'Count by '+n+'s.'}}}
- else{if(r<0.3){const a=ri(25,68),b=ri(13,29);q={q:a+' + '+b+' = ?',ans:a+b,hint:'Add the tens, then the ones. Ones over 10 make a new ten!'}}
-  else if(r<0.5){const a=ri(31,80),b=ri(12,29);q={q:a+' − '+b+' = ?',ans:a-b,hint:'Take away the tens first, then the ones.'}}
-  else if(r<0.75){const g=ri(2,5),n=ri(2,5);q={q:g+' × '+n+' = ?',ans:g*n,groups:[g,n],hint:g+' groups of '+n+'. Count by '+n+'s.'}}
-  else{const P=[()=>{const a=ri(8,15),b=ri(3,9);return {q:'Alex has '+a+' gems. He finds '+b+' more. How many now?',ans:a+b,hint:'Find more means add. '+a+' + '+b}},
-   ()=>{const a=ri(10,18),b=ri(3,8);return {q:'Doodle had '+a+' fish treats. He ate '+b+'. How many are left?',ans:a-b,hint:'Ate means take away. '+a+' − '+b}},
-   ()=>{const a=ri(3,5),b=ri(2,4);return {q:a+' dinos. Each dino has '+b+' eggs. How many eggs?',ans:a*b,groups:[a,b],hint:'Count by '+b+'s.'}}];q=P[ri(0,2)]()}}
- const opts=new Set([q.ans]);let guard=0;while(opts.size<3&&guard++<50){const d=[1,-1,2,-2,10,-10,3][ri(0,6)];const v=q.ans+d;if(v>=0)opts.add(v)}
- q.opts=[...opts].sort(()=>R()-0.5);return q}
-function answer(v){const o=overlay;if(!o||o.ok)return;if(v===o.q.ans){o.ok=true;o.t=0;sfx('correct');say('a_chestok',true);L.P.chest.done=true;L.bonus+=5;SAVE.chests++;
-  if(o.tries===0){SAVE.mathStreak=(SAVE.mathStreak||0)+1;SAVE.mathMiss=0;if(SAVE.mathStreak>=3&&SAVE.mathLvl<4){SAVE.mathLvl++;SAVE.mathStreak=0}}else{SAVE.mathStreak=0}persist();
-  const [px,py]=cellPx(L.P.chest.x,L.P.chest.y);burst(px,py,30,'#ffd54f',260);addFloat('+5 💎',L.P.chest.x,L.P.chest.y,'#fff59d');setTimeout(()=>{if(overlay===o)overlay=null},1300)}
- else{o.wrong[v]=1;if(o.tries===0){SAVE.mathMiss=(SAVE.mathMiss||0)+1;SAVE.mathStreak=0;if(SAVE.mathMiss>=2&&SAVE.mathLvl>0){SAVE.mathLvl--;SAVE.mathMiss=0}persist()}o.tries++;o.shake=0.4;sfx('pop',{rate:0.8});if(o.tries===1)say('n_tryagain',true)}}
-function drawChestQ(){const o=overlay,q=o.q;dim(0.55);const cw=Math.min(760,SW-60),chh=Math.min(560,SH-60);const [x,y]=card(cw,chh,'#fff8e1');
- drawChest(x+70,y+64,1.6,T,o.ok?1:0);txt('Puzzle Chest!',SW/2,y+48,38,'#6d4c41',{wt:'900 '});txt('Bonus treasure if you solve it. Skipping is OK!',SW/2,y+88,20,'#8d6e63');
- let qy=y+150;if(q.pics||q.groups){const n=q.pics?q.pics:null;if(n){let gx=SW/2-((n[0]+n[1])*30+40)/2;for(let i=0;i<n[0];i++){drawGem(gx+15,qy,1.1,0,'#e53935');gx+=30}gx+=40;for(let i=0;i<n[1];i++){drawGem(gx+15,qy,1.1,0,'#1e88e5');gx+=30}}
-  else{const [g,nn]=q.groups;const bw=Math.min(120,(cw-60)/g-12);for(let i=0;i<g;i++){const bx=SW/2-(g*(bw+12))/2+i*(bw+12);X.fillStyle='#d7ccc8';rrect(bx,qy-28,bw,56,14);X.fill();for(let j=0;j<nn;j++)drawGem(bx+bw/2+(j-(nn-1)/2)*Math.min(22,bw/nn),qy,0.8,0,'#8e24aa')}}qy+=56}
- const fs=q.q.length>22?28:46;wrapTxt(q.q,SW/2,qy+20,cw-80,fs,'#3e2723');
- const bw=Math.min(190,(cw-100)/3),bh=110,by=y+chh-230;const sh=o.shake>0?Math.sin(T*60)*8*o.shake:0;if(o.shake>0)o.shake-=1/60;
- q.opts.forEach((v,i)=>{const bx=SW/2-(bw*3+40)/2+i*(bw+20);const wr=o.wrong[v],right=o.ok&&v===q.ans;pill(bx+(wr?sh:0),by,bw,bh,''+v,right?'#43a047':wr?'#bdbdbd':['#1e88e5','#e53935','#8e24aa'][i],wr||o.ok?null:()=>answer(v),{fs:52})});
- if(o.tries>0&&!o.ok){X.fillStyle='#fff3e0';rrect(x+30,by-62,cw-60,48,16);X.fill();txt('💡 '+q.hint,SW/2,by-38,Math.min(24,(cw-80)/q.hint.length*1.9),'#e65100')}
- if(o.ok)txt('Bonus treasure! +5 💎',SW/2,by-38,32,'#2e7d32',{wt:'900 '});
- if(!o.ok)pill(SW/2-130,y+chh-98,260,70,'Skip ➜','#78909c',()=>{overlay=null;sfx('whoosh')},{fs:30})}
-function wrapTxt(s,x,y,maxW,fs,c){X.font='800 '+fs+'px '+FONT;const words=s.split(' '),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(X.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur);
- lines.forEach((l,i)=>txt(l,x,y+(i-(lines.length-1)/2)*fs*1.15,fs,c))}
+// --- treasure chest: just touch it to open (never blocks progress) ---
+function openChest(){const ch=L.P.chest;if(!ch||ch.done)return;ch.done=true;ch.at=T;L.bonus+=5;SAVE.chests++;persist();
+ const [px,py]=cellPx(ch.x,ch.y);L.shake=Math.max(L.shake,5);sfx('sparkle');say('a_chest',true);
+ setTimeout(()=>{if(!L||L.P.chest!==ch)return;sfx('levelup');burst(px,py-L.G.F*0.2,34,'#ffd54f',280);addFloat('+5 💎',ch.x,ch.y,'#fff59d');
+  const C=['#e53935','#1e88e5','#43a047','#8e24aa','#ffb300'];ch.fly=[];for(let i=0;i<5;i++)ch.fly.push({c:C[i],vx:(i-2)*0.9+(R()-0.5)*0.4,vy:-3.2-R()*1.2});
+  for(let i=0;i<5;i++)setTimeout(()=>sfx('collect',{rate:1+i*0.12}),120+i*110);setTimeout(()=>say('a_chestok'),900)},380)}
 // --- win ---
 function openWin(st,newU,lastLevel){overlay={k:'win',st,newU,t:0,last:lastLevel,ws:WORLDS[L.sp.w],allDone:lastLevel&&L.sp.w===WORLDS.length-1};
  [0,1,2].forEach(i=>{if([st.s1,st.s2,st.s3][i])setTimeout(()=>sfx('star',{rate:1+i*0.15}),500+i*450)});
@@ -760,8 +733,7 @@ const KEYS={ArrowUp:N,ArrowDown:S,ArrowLeft:Wd,ArrowRight:E,w:N,s:S,a:Wd,d:E,W:N
 addEventListener('keydown',e=>{if(scene==='play'&&L&&!overlay&&KEYS[e.key]){e.preventDefault();if(!e.repeat){input(KEYS[e.key],'hold');input(KEYS[e.key],'tap')}return}
  if((e.key==='Escape'||e.key==='p')&&scene==='play'){if(overlay&&overlay.k==='pause')overlay=null;else openPause()}
  if(e.key===' '&&scene==='play'&&L&&!overlay)doSniff(false);
- if(e.key==='Enter'&&scene==='title')goMap();
- if(overlay&&overlay.k==='chest'&&/^[1-3]$/.test(e.key))answer(overlay.q.opts[+e.key-1])});
+ if(e.key==='Enter'&&scene==='title')goMap();});
 addEventListener('keyup',e=>{if(KEYS[e.key])input(KEYS[e.key],'release')});
 // ---------- loop ----------
 function onResize(){if(L)layoutLevel()}
@@ -770,8 +742,8 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(0.05,(ts-lastT
  X.setTransform(DPR,0,0,DPR,0,0);BTN=[];
  if(scene==='play'&&L){if(!overlay||overlay.k==='win')update(dt);drawPlay()}
  else if(scene==='map')drawMap();else if(scene==='closet')drawCloset();else drawTitle();
- if(overlay){BTN=BTN.filter(b=>b.o.keep);if(overlay.k==='pause')drawPause();else if(overlay.k==='chest')drawChestQ();else if(overlay.k==='win')drawWin()}
- if(DEBUG&&L){txt('par '+L.P.par+' lv'+SAVE.mathLvl,SW-COL-80,SH-14,14,'#fff')}}
+ if(overlay){BTN=BTN.filter(b=>b.o.keep);if(overlay.k==='pause')drawPause();else if(overlay.k==='win')drawWin()}
+ if(DEBUG&&L){txt('par '+L.P.par,SW-COL-80,SH-14,14,'#fff')}}
 resize();requestAnimationFrame(frame);
 window.__AAM={get L(){return L},get scene(){return scene},get overlay(){return overlay},startLevel,goMap,SAVE,winLevel:()=>winLevel(),openChest:()=>openChest(),tap:(x,y)=>tapCell(x,y)};
 
