@@ -9,7 +9,7 @@ lines={k:v for k,v in lines.items() if os.path.exists(f'v/{k}.mp3')}
 farts={'small':['f_squeaker_01','f_squeaker_02','f_squeaker_03','f_punchy_01'],'mid':['f_big_wet_01','f_big_wet_02','f_big_wet_03','f_big_wet_04','f_big_wet_05'],
        'big':['f_long_ripper_01','f_long_ripper_02','f_long_ripper_03','f_rumble_01'],'mega':'f_monster_finale'}
 loops=json.load(open('src/loops.json'))
-js=open('src/game.js').read().replace('__FARTS__',json.dumps(farts)).replace('__LINES__',json.dumps(lines,separators=(',',':'))).replace('__LCHASE__',str(loops['chase'])).replace('__LBOSS__',str(loops['boss']))
+js=open('src/game.js').read().replace('__FARTS__',json.dumps(farts)).replace('__LINES__',json.dumps(lines,separators=(',',':'))).replace('__LCHASE__',str(loops['chase'])).replace('__LBOSS__',str(loops['boss'])).replace('__FRAMES__',json.dumps({k:dict(v,stride={'dad':60,'alex':52,'zoe':46,'doodle':72}[k],ax=round(v['ax'],1)) for k,v in json.load(open('src/frames.json')).items()}))
 tail=open('src/tail_shared.html').read().replace("var own='alex',k;try{k=localStorage.kidsHub}catch(e){}","var own='alex',k=(/[?&]kid=(zoe|alex)/.exec(location.search)||[])[1];if(!k){try{k=localStorage.kidsHub}catch(e){}}")
 html=('<!doctype html><html lang="en"><head><meta charset="utf-8">\n'+open('src/head_guard.html').read()+
  '\n<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n'
