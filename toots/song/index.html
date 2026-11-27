@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Toots! The Song</title>
+<link rel="icon" href="../../favicon-32.png"><link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#140826;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center}
+video{width:100vw;height:100vh;max-width:calc(100vh*16/9);max-height:calc(100vw*9/16);background:#000;outline:none}
+#back{position:fixed;left:14px;top:14px;width:76px;height:76px;border-radius:50%;border:4px solid #111;background:#fff;font-size:38px;box-shadow:0 5px 0 #111;z-index:5;padding:0;cursor:pointer}
+#big{position:fixed;inset:0;margin:auto;width:180px;height:180px;border-radius:50%;border:8px solid #111;background:#ffe14d;font-size:90px;box-shadow:0 9px 0 #111;z-index:4;cursor:pointer;padding:0 0 0 14px}
+#big.hide{display:none}
+</style></head><body>
+<button id="back" aria-label="Back to Toots menu">🏠</button>
+<video id="v" src="toots-song.mp4" poster="cover.jpg" controls playsinline preload="metadata"></video>
+<button id="big" aria-label="Play the song">▶</button>
+<script>
+var v=document.getElementById('v'),big=document.getElementById('big');
+big.onclick=function(){v.play().catch(function(){})};
+v.addEventListener('play',function(){big.classList.add('hide')});
+v.addEventListener('pause',function(){if(!v.seeking)big.classList.remove('hide')});
+v.addEventListener('ended',function(){big.classList.remove('hide');big.textContent='↻';big.style.padding='0'});
+document.getElementById('back').onclick=function(){try{v.pause()}catch(e){}location.href='../'+location.search};
+</script></body></html>

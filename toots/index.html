@@ -23,12 +23,12 @@ h1{position:relative;margin:0;font-family:Bangers;font-size:min(22vh,20vw);line-
 <h1>TOOTS</h1><div class="by">⭐ Story idea by Alex ⭐</div>
 <div class="row">
  <a class="b read" id="read" href="comic/"><span class="i">📖</span>Read the Comic</a>
- <div class="b song soon"><span class="i">🎵</span>Watch the Song<small>Coming soon</small></div>
+ <a class="b song" id="song" href="song/"><span class="i">🎵</span>Watch the Song</a>
  <div class="b game soon"><span class="i">🎮</span>Play the Game<small>Coming soon</small></div>
 </div>
 <script>
 var q=location.search,kid=(/kid=(\w+)/.exec(q)||[])[1]||'alex';
-document.getElementById('read').href='comic/'+q;
+document.getElementById('read').href='comic/'+q;var sg=document.getElementById('song');if(sg)sg.href='song/'+q;
 document.querySelectorAll('.soon').forEach(function(b){b.onclick=function(){b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')}});
 document.getElementById('home').onclick=function(){if(self!==top){try{parent.postMessage('hubClose',location.origin);return}catch(e){}}location.href=kid==='zoe'?'/doodle-and-zoe/':'/alex-games/'};
 </script></body></html>
