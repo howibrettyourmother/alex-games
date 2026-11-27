@@ -16,7 +16,7 @@ def pn(img, cap=None, b=(), s=()): return dict(img=img, cap=cap, b=list(b), s=li
 pg([pn('p1a2','It was 3 pm. Dad was going to the circus.',
    b=[('dad','Who wants to go to the circus?',26,3,48,'c'),('alex','Me! Me!',2,13,34,'l'),('zoe','Me too!',62,27,37,'c')]),
     pn('p1b2','But dad made the most stinkiest toot.',
-   b=[('alex','DAD! Smells like butt!',3,30,30,'c'),('zoe','Pee-yew!',58,30,40,'c')],
+   b=[('alex','DAD!!',3,30,22,'c'),('zoe','Smells like butt and cheese fondue!',58,30,40,'c')],
    s=[('BRAAAP!',50,8,150,-6)])])
 pg([pn('p2b2','Off to {city}! Doodle hid in Zoe\'s bag.',
    b=[('alex','Dad! Was that you?',1,5,21,'c'),('dad','No! The car squeaks!',23,3,24,'c'),('zoe','Cars don\'t squeak, Dad.',49,10,21,'c')],
