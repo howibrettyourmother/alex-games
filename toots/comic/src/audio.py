@@ -3,7 +3,7 @@ sys.path.insert(0,'.'); from story import P
 OUT='/workspace/toots/site/comic/a'; T='/workspace/toots/build/tmp'; os.makedirs(OUT,exist_ok=True); os.makedirs(T,exist_ok=True)
 V={'nar':('en-US-JennyNeural','+0Hz','-8%'),'dad':('en-US-GuyNeural','-2Hz','+0%'),'alex':('en-US-AnaNeural','-18Hz','+0%'),
    'zoe':('en-US-AnaNeural','+12Hz','+0%'),'ring':('en-US-ChristopherNeural','+6Hz','+5%'),'lion':('en-US-EricNeural','-14Hz','-5%'),
-   'ele':('en-US-RogerNeural','-6Hz','-8%'),'doodle':('en-US-AnaNeural','+30Hz','+0%'),'all':('en-US-GuyNeural','+0Hz','+0%'),'robo':('en-US-AnaNeural','+40Hz','+10%'),'uni':('en-US-EricNeural','+0Hz','+10%'),'rocket':('en-US-AriaNeural','+0Hz','+0%')}
+   'ele':('en-US-RogerNeural','-6Hz','-8%'),'doodle':('en-US-GuyNeural','+18Hz','+5%'),'all':('en-US-GuyNeural','+0Hz','+0%'),'robo':('en-US-AnaNeural','+40Hz','+10%'),'uni':('en-US-EricNeural','+0Hz','+10%'),'rocket':('en-US-AriaNeural','+0Hz','+0%')}
 def toot(path,dur,f0,wob):
     e=f"0.7*tanh(5*sin(2*PI*t*({f0}+{wob}*sin(2*PI*9*t))))*(0.6+0.4*sin(2*PI*23*t))*min(1,t*30)*min(1,({dur}-t)*6)"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',f"aevalsrc='{e}':s=24000:d={dur}",'-af','lowpass=f=700,volume=1.6','-ac','1',path],check=True)

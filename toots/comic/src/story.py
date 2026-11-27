@@ -23,15 +23,15 @@ pg([pn('p2b','They drove to {city}. Doodle hid in Zoe\'s bag!',
    s=[('TWEET?!',85,3,80,8)])])
 pg([pn('p3a2','At {venue}, the Ringmaster said hi.',
    b=[('ring','Welcome to {name}!',12,4,76,'c')]),
-    pn('p3b','Then Dad\'s tummy began to rumble.',
+    pn('p3b2','Then Dad\'s tummy began to rumble.',
    b=[('dad','Uh oh. Here comes another one!',20,3,60,'c'),('alex','Not here, Dad!',2,24,36,'l'),('zoe','Hold it in!',62,27,36,'r')],
    s=[('GRUMBLE!',52,90,90,-4)])])
-pg([pn('p4','Dad could not hold it in!',
+pg([pn('p4b','Dad could not hold it in!',
    b=[('zoe','The clowns fainted!',30,30,22,'l'),('alex','Oh no!',2,38,16,'c')],
    s=[('PFFFFRRRRT!',38,3,170,-4),('FLOP!',86,12,90,10)])])
-pg([pn('p5b','The stink went all over the show.',
+pg([pn('p5c','The stink went all over the show.',
    b=[('robo','BEEP BOOP! Too stinky!',2,6,27,'c'),('uni','I can\'t ride and hold my nose!',58,3,27,'l'),('alex','Even the robot pup is hiding!',66,30,32,'c')])])
-pg([pn('p6a','The Ringmaster was mad.',
+pg([pn('p6a2','The Ringmaster was mad.',
    b=[('ring','WHO did that?!',18,8,64,'c')]),
     pn('p6b3','Dad had a sneaky plan.',
    b=[('dad','It was Doodle!',5,7,28,'c','in'),('doodle','EXCUSE ME?!',46,6,30,'c','in'),('alex','Nice try!',76,18,21,'c','in')])])
@@ -40,9 +40,9 @@ pg([pn('p7b','Then came more bad news.',
    s=[('Awww...',10,10,80,-5)])])
 pg([pn('p8b','But Alex had a big idea!',
    b=[('alex','Wait! I have an idea!',2,3,28,'r'),('alex','Dad\'s toots can blast the cannon!',44,2,28,'l'),('zoe','And I can be the Rocket!',47,24,22,'c'),('dad','Huh?',73,15,13,'c')])])
-pg([pn('p9a','Zoe ran to the snack stand.',
+pg([pn('p9a3','Zoe ran to the snack stand.',
    b=[('zoe','Eat up, Dad! Beans make toots!',3,4,56,'l'),('dad','Gulp.',62,24,26,'c')]),
-    pn('p9b','Dad ate and ate and ate.',
+    pn('p9b4','Dad ate and ate and ate.',
    b=[('alex','You can do it, Dad!',2,24,42,'c'),('zoe','Go, Dad, go!',58,40,40,'c')],
    s=[('CHOMP! CHOMP!',50,7,110,-5)])])
 pg([pn('p10b','Zoe got in the cannon. Dad sat on the hose.',
