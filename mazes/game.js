@@ -595,8 +595,8 @@ function toggleWear(u){const W=SAVE.wear,D=SAVE.dwear,on=!isWorn(u);
 // ---------- buttons ----------
 function btn(x,y,w,h,fn,o){BTN.push({x,y,w,h,fn,o:o||{}})}
 function pill(x,y,w,h,label,col,fn,o){o=o||{};const pr=o.pressed;X.save();X.fillStyle='rgba(0,0,0,0.25)';rrect(x,y+5,w,h,h/2.4);X.fill();X.fillStyle=shade(col,-0.25);rrect(x,y+(pr?3:0)+2,w,h,h/2.4);X.fill();X.fillStyle=col;rrect(x,y+(pr?3:0),w,h-4,h/2.4);X.fill();
- X.fillStyle='rgba(255,255,255,0.25)';rrect(x+8,y+(pr?3:0)+4,w-16,(h-4)*0.35,h/4);X.fill();txt(label,x+w/2,y+(pr?3:0)+h/2-1,o.fs||Math.min(h*0.42,30),'#fff',{st:shade(col,-0.45),sw:o.fs?o.fs*0.2:6});X.restore();if(fn)btn(x,y,w,h,fn,o)}
-function roundBtn(x,y,r,icon,col,fn,o){o=o||{};circ(x,y+4,r,'rgba(0,0,0,0.25)');circ(x,y,r,col);circ(x,y-r*0.25,r*0.7,'rgba(255,255,255,0.18)');txt(icon,x,y+1,r*(o.fs||0.95),'#fff',{wt:'900 '});if(fn)btn(x-r,y-r,r*2,r*2,fn,o)}
+ X.fillStyle='rgba(255,255,255,0.25)';rrect(x+8,y+(pr?3:0)+4,w-16,(h-4)*0.35,h/4);X.fill();txt(label,x+w/2,y+(pr?3:0)+h/2-1,o.fs||Math.min(h*0.42,30),'#fff',{st:shade(col,-0.45),sw:o.fs?o.fs*0.2:6});X.restore();if(fn)btn(x,y,w,h,fn,Object.assign({lb:label},o))}
+function roundBtn(x,y,r,icon,col,fn,o){o=o||{};circ(x,y+4,r,'rgba(0,0,0,0.25)');circ(x,y,r,col);circ(x,y-r*0.25,r*0.7,'rgba(255,255,255,0.18)');txt(icon,x,y+1,r*(o.fs||0.95),'#fff',{wt:'900 '});if(fn)btn(x-r,y-r,r*2,r*2,fn,Object.assign({lb:icon},o))}
 // ---------- HUD + controls ----------
 function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function drawHUD(){const P=L.P;X.fillStyle='rgba(0,0,0,0.28)';rrect(88,10,SW-COL-100,58,29);X.fill();
@@ -658,7 +658,7 @@ function drawMap(){const g=X.createLinearGradient(0,0,0,SH);g.addColorStop(0,'#2
    const bx=x+14,bw=cw-28;X.fillStyle=ok?(v.done?'rgba(255,255,255,0.95)':'#fff59d'):'rgba(255,255,255,0.35)';rrect(bx,by,bw,bs*0.92,bs*0.4);X.fill();
    txt(ok?(boss?'👑':(l+1)+''):'🔒',bx+bs*0.5,by+bs*0.47,bs*0.42,'#3949ab',{wt:'900 '});
    if(ok){for(let i=0;i<3;i++){const has=[v.s1,v.s2,v.s3][i];star5(bx+bs*1.15+i*bs*0.5,by+bs*0.47,bs*0.2,has?'#ffb300':'rgba(0,0,0,0.15)')}
-    if(boss)txt('BIG',bx+bw-26,by+bs*0.47,bs*0.26,'#c62828',{wt:'900 '});btn(bx,by,bw,bs*0.92,()=>{sfx('ui_click');startLevel(wi,l)})}}
+    if(boss)txt('BIG',bx+bw-26,by+bs*0.47,bs*0.26,'#c62828',{wt:'900 '});btn(bx,by,bw,bs*0.92,()=>{sfx('ui_click');startLevel(wi,l)},{lb:'L'+wi+'_'+l})}}
   if(!unl)txt('Beat '+WORLDS[wi-1].name+'!',x+cw/2,y0+chh-24,Math.min(18,cw/12),'#fff',{st:'rgba(0,0,0,0.6)',sw:4});
   X.restore()})}
 // ---------- closet ----------
@@ -724,7 +724,9 @@ function onDown(e){if(e.target!==cv)return;e.preventDefault();unlockAudio();cons
 function onMove(e){if(!ptr)return;const [x,y]=evXY(e);if(ptr.pad){const d=padHit(x,y);if(d&&d!==padDown){input(padDown,'release');padDown=d;input(d,'hold');input(d,'tap')}return}
  if(scene==='play'&&!overlay&&!ptr.b&&L){const dx=x-ptr.x,dy=y-ptr.y;if(Math.hypot(dx,dy)>28&&!ptr.sw){ptr.sw=1;input(Math.abs(dx)>Math.abs(dy)?(dx>0?E:Wd):(dy>0?S:N),'tap')}}}
 function onUp(e){if(!ptr)return;const [x,y]=evXY(e);const p=ptr;ptr=null;if(p.pad){input(padDown,'release');padDown=0;return}
- if(p.b){const b=hitBtn(x,y);if(b===p.b||(b&&b.fn===p.b.fn))p.b.fn();return}
+ if(p.b){// buttons are re-registered every frame with fresh closures, so match the press by its spot on screen, not by object identity
+  // (identity only matched when the finger lifted in the same frame, i.e. never on a real iPad)
+  const b=hitBtn(x,y),same=b&&(b===p.b||b.fn===p.b.fn||(Math.abs(b.x-p.b.x)<3&&Math.abs(b.y-p.b.y)<3&&Math.abs(b.w-p.b.w)<3&&Math.abs(b.h-p.b.h)<3));if(same)b.fn();return}
  if(scene==='play'&&!overlay&&L&&!p.sw&&Math.hypot(x-p.x,y-p.y)<20){// tap a spot in the maze: Alex walks there
   const lx=x-L.ox,ly=y-L.oy,st=L.G.F+L.G.Wt;const cx=Math.floor((lx-L.G.Wt/2)/st),cy=Math.floor((ly-L.G.Wt/2)/st);if(cx>=0&&cy>=0&&cx<L.M.C&&cy<L.M.R&&x<SW-COL)tapCell(cx,cy)}}
 cv.addEventListener('touchstart',onDown,{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();onMove(e)},{passive:false});cv.addEventListener('touchend',e=>{e.preventDefault();onUp(e)},{passive:false});cv.addEventListener('touchcancel',e=>{ptr=null;if(padDown){input(padDown,'release');padDown=0}});
