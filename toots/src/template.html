@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Toots! A comic by Alex</title>
+<link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+@font-face{font-family:Bangers;src:url(f/bangers.ttf)}
+@font-face{font-family:Comic;src:url(f/comic.ttf);font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1a4a;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 40%,#5a2d8c,#1d1036);font-family:Comic,'Comic Sans MS',sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:1100px;transform-origin:0 0;perspective:3200px}
+.page{position:absolute;inset:0;background:#fff8e6 radial-gradient(#f3dfb0 2px,transparent 2.5px) 0 0/22px 22px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:hidden;transform-origin:0 50%;backface-visibility:hidden;visibility:hidden}
+.page.on{visibility:visible;z-index:2}
+.page.under{visibility:visible;z-index:1}
+.page.flipout{visibility:visible;z-index:3;animation:flipout .65s ease-in forwards}
+.page.flipin{visibility:visible;z-index:3;animation:flipin .65s ease-out forwards}
+@keyframes flipout{0%{transform:rotateY(0)}100%{transform:rotateY(-105deg);filter:brightness(.55)}}
+@keyframes flipin{0%{transform:rotateY(-105deg);filter:brightness(.55)}100%{transform:rotateY(0)}}
+.page::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 4%,transparent 96%,rgba(0,0,0,.08))}
+.pn{position:absolute;border:8px solid #111;background:#111;border-radius:6px;box-shadow:6px 8px 0 rgba(0,0,0,.25)}
+.cap{position:absolute;left:0;right:0;top:0;height:110px;background:#ffe14d;border-bottom:7px solid #111;display:flex;align-items:center;justify-content:center;text-align:center;font-size:44px;line-height:1.1;color:#111;padding:0 20px;box-sizing:border-box}
+.art{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.bub{position:absolute;width:max-content;background:#fff;border:5px solid #111;border-radius:46px;padding:14px 26px;font-size:42px;line-height:1.12;color:#111;text-align:center;box-sizing:border-box;opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.bub::before,.bub::after{content:'';position:absolute;border-style:solid;border-color:transparent}
+.bub::before{bottom:-38px;border-width:38px 16px 0 16px;border-top-color:#111;left:calc(var(--tx) - 16px)}
+.bub::after{bottom:-29px;border-width:30px 11px 0 11px;border-top-color:#fff;left:calc(var(--tx) - 11px)}
+.bub.ring{border-color:#8b0000}.bub.ring::before{border-top-color:#8b0000}
+.bub.all{font-family:Bangers;font-size:72px;letter-spacing:3px}
+.bub.lion,.bub.ele{background:#fff4d6}.bub.lion::after,.bub.ele::after{border-top-color:#fff4d6}
+.on .bub{opacity:1;transform:scale(1)}
+.sfx{position:absolute;font-family:Bangers,Impact,sans-serif;color:#b6ff3b;-webkit-text-stroke:5px #1f3b00;paint-order:stroke fill;text-shadow:6px 6px 0 #1f3b00;white-space:nowrap;letter-spacing:4px;transform:translate(-50%,0) rotate(var(--r)) scale(.2);opacity:0;transition:transform .45s cubic-bezier(.3,1.8,.5,1) .25s,opacity .2s .25s}
+.on .sfx{opacity:1;transform:translate(-50%,0) rotate(var(--r)) scale(1)}
+.on .sfx.big{animation:wob 1.2s ease-in-out .7s 2}
+@keyframes wob{0%,100%{margin-top:0}25%{margin-top:-10px}75%{margin-top:8px}}
+.side{position:absolute;left:60px;top:60px;width:720px;bottom:60px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.side .cap2{background:#ffe14d;border:7px solid #111;border-radius:8px;font-size:56px;line-height:1.18;padding:34px 34px;box-shadow:6px 8px 0 rgba(0,0,0,.25)}
+.theend{font-family:Bangers;font-size:150px;color:#ff4f9a;-webkit-text-stroke:6px #111;paint-order:stroke fill;text-align:center;transform:rotate(-5deg);text-shadow:7px 7px 0 #111}
+.btns{display:flex;gap:30px;justify-content:center}
+.btn{font-family:Comic;font-size:44px;background:#3bc4ff;border:6px solid #111;border-radius:30px;padding:16px 34px;box-shadow:0 7px 0 #111;cursor:pointer}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .title{position:absolute;top:28px;left:0;right:0;text-align:center;font-family:Bangers;font-size:330px;line-height:1;color:#ffe14d;-webkit-text-stroke:14px #1f5a00;paint-order:stroke fill;text-shadow:12px 12px 0 #1f3b00;letter-spacing:12px;transform:rotate(-3deg)}
+.cover .credit{position:absolute;top:360px;left:50%;transform:translateX(-50%) rotate(-2deg);background:#fff;border:6px solid #111;border-radius:40px;padding:10px 40px;font-size:54px;white-space:nowrap;box-shadow:6px 6px 0 #111}
+.cover .go{position:absolute;right:40px;bottom:40px;font-size:50px;background:#ffe14d;border:6px solid #111;border-radius:40px;padding:14px 36px;box-shadow:0 7px 0 #111;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.num{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:30px;color:#6b5320}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+#ui button{pointer-events:auto;position:absolute;width:76px;height:76px;border-radius:50%;border:4px solid #111;background:#fff;font-size:38px;line-height:1;box-shadow:0 5px 0 #111;cursor:pointer;padding:0}
+#home{left:14px;top:14px}#read{right:14px;top:14px}#read.on{background:#ffe14d}
+#prev{left:10px;bottom:10px}#next{right:10px;bottom:10px}#prev,#next{width:62px!important;height:62px!important;font-size:30px!important;opacity:.85}
+#prev[disabled],#next[disabled]{opacity:.25}
+#dots{display:none}
+</style></head><body>
+<div id="stage"></div>
+<div id="ui"><button id="home" aria-label="Back to games">🏠</button><button id="read" aria-label="Read to me">🔊</button>
+<button id="prev" aria-label="Back">◀</button><button id="next" aria-label="Next">▶</button><div id="dots"></div></div>
+<script>
+/* ======== CIRCUS CONFIG lives in build/story.py (CIRCUS = ...). This copy is generated; text below already has it filled in. ======== */
+var D=__DATA__;
+var st=document.getElementById('stage'),pages=[],cur=0,busy=false,au=new Audio(),readOn=false;
+try{readOn=localStorage.tootsRead==='1'}catch(e){}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function panel(n,x,y,w,ih,cap){var p=el('div','pn');var capH=cap?117:0;p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+(ih+capH)+'px';
+ if(cap){p.appendChild(el('div','cap',esc(n.c)))}
+ var a=el('div','art');a.style.top=capH+'px';var im=el('img');im.src='img/'+n.i+'.jpg';im.alt='';im.draggable=false;a.appendChild(im);
+ n.b.forEach(function(b){var d=el('div','bub '+b[0],esc(b[1]));d.style.left=b[2]+'%';d.style.top=b[3]+'%';d.style.maxWidth=b[4]+'%';d.style.setProperty('--tx',{l:'22%',c:'50%',r:'78%'}[b[5]]);a.appendChild(d)});
+ n.s.forEach(function(s){var d=el('div','sfx'+(s[3]>=120?' big':''),esc(s[0]));d.style.left=s[1]+'%';d.style.top=s[2]+'%';d.style.fontSize=s[3]+'px';d.style.setProperty('--r',s[4]+'deg');a.appendChild(d)});
+ p.appendChild(a);return p}
+/* cover */
+var c=el('div','page cover');c.innerHTML='<img src="img/cover.jpg" alt=""><div class="title">TOOTS</div><div class="credit">⭐ Story idea by Alex ⭐</div><div class="go">Tap to read ▶</div>';pages.push(c);
+D.pages.forEach(function(pg,i){var d=el('div','page');
+ if(pg.l==='two'){var W=690,IH=920;pg.p.forEach(function(n,k){d.appendChild(panel(n,90+k*(W+40)-8,28,W,IH,1))})}
+ else if(pg.l==='wide'){d.appendChild(panel(pg.p[0],50-8,60,1500,844,1))}
+ else{var n=pg.p[0];d.appendChild(panel(n,810,40,736,1000,0));var s=el('div','side');s.appendChild(el('div','cap2',esc(n.c)));
+  if(i===D.pages.length-1){s.appendChild(el('div','theend','THE END'));var b=el('div','btns');var r=el('button','btn','📖 Read again');r.onclick=function(e){e.stopPropagation();go(0)};var h=el('button','btn','🏠 Games');h.onclick=function(e){e.stopPropagation();home()};b.appendChild(r);b.appendChild(h);s.appendChild(b)}
+  d.appendChild(s)}
+ d.appendChild(el('div','num',String(i+1)));pages.push(d)});
+pages.forEach(function(p){st.appendChild(p)});pages[0].classList.add('on');
+function fit(){var s=Math.min(innerWidth/1600,innerHeight/1100);st.style.transform='scale('+s+') translate(-50%,-50%)'}
+addEventListener('resize',fit);fit();
+var flip=new Audio('../audio/sfx/whoosh.mp3');flip.volume=.35;
+function ui(){document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===pages.length-1;document.getElementById('dots').textContent=cur===0?'Cover':('Page '+cur+' of '+(pages.length-1));document.getElementById('read').classList.toggle('on',readOn)}
+function speak(){try{au.pause();au.src='a/p'+cur+'.mp3';au.currentTime=0;au.play().catch(function(){})}catch(e){}}
+function go(n){if(busy||n<0||n>=pages.length||n===cur)return;busy=true;try{au.pause()}catch(e){}
+ var a=pages[cur],b=pages[n],fwd=n>cur;try{flip.currentTime=0;flip.play().catch(function(){})}catch(e){}
+ if(fwd){b.classList.add('under');a.classList.remove('on');a.classList.add('flipout');
+  setTimeout(function(){a.classList.remove('flipout');b.classList.remove('under');b.classList.add('on');done()},650)}
+ else{a.classList.remove('on');a.classList.add('under');b.classList.add('flipin');
+  setTimeout(function(){b.classList.remove('flipin');a.classList.remove('under');b.classList.add('on');done()},650)}
+ function done(){cur=n;busy=false;ui();if(readOn)speak()}}
+function home(){try{au.pause()}catch(e){}if(self!==top){try{parent.postMessage('hubClose',location.origin);return}catch(e){}}location.href='../'}
+document.getElementById('home').onclick=home;
+document.getElementById('prev').onclick=function(){go(cur-1)};document.getElementById('next').onclick=function(){go(cur+1)};
+document.getElementById('read').onclick=function(){readOn=!readOn;try{localStorage.tootsRead=readOn?'1':'0'}catch(e){}ui();if(readOn)speak();else au.pause()};
+var sx=null,sy=0,moved=false;
+st.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;moved=false},{passive:true});
+st.addEventListener('touchend',function(e){if(sx==null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){moved=true;go(dx<0?cur+1:cur-1)}},{passive:true});
+st.addEventListener('click',function(e){if(moved){moved=false;return}if(e.target.closest('button'))return;go(e.clientX>innerWidth*0.35?cur+1:cur-1)});
+addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+ui();
+</script></body></html>
