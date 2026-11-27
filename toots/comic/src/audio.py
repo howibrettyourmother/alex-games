@@ -7,6 +7,9 @@ V={'nar':('en-US-JennyNeural','+0Hz','-8%'),'dad':('en-US-GuyNeural','-2Hz','+0%
 def toot(path,dur,f0,wob):
     e=f"0.7*tanh(5*sin(2*PI*t*({f0}+{wob}*sin(2*PI*9*t))))*(0.6+0.4*sin(2*PI*23*t))*min(1,t*30)*min(1,({dur}-t)*6)"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',f"aevalsrc='{e}':s=24000:d={dur}",'-af','lowpass=f=700,volume=1.6','-ac','1',path],check=True)
+FD='/workspace/toots/sfx/farts/'
+def fart(path,name,vol=1.0):
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',FD+name,'-af',f'volume={vol}','-ar','24000','-ac','1',path],check=True)
 def gap(path,d): subprocess.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',f'anullsrc=r=24000:cl=mono','-t',str(d),path],check=True)
 async def say(who,text,path):
     v,p,r=V[who]; await edge_tts.Communicate(text,v,pitch=p,rate=r).save(path+'.mp3')
@@ -22,13 +25,15 @@ async def main():
             sf=[s for s in pn['s']]
             for s in sf:
                 t=s[0]
-                if 'PF' in t or t=='pfft.':
+                if 'PF' in t or 'BRAAA' in t or t=='pfft.':
                     k+=1; f=f'{T}/{i}_{k}.wav'
-                    if t=='pfft.': toot(f,0.35,190,30)
-                    else: toot(f,min(2.2,0.4+0.09*t.count('F')+0.09*t.count('R')),75,25)
+                    if t=='pfft.': fart(f,'squeaker_03.mp3')
+                    elif '!!!' in t: fart(f,'monster_finale.mp3')
+                    elif 'BRAAA' in t: fart(f,'big_wet_01.mp3')
+                    else: fart(f,'long_ripper_02.mp3')
                     parts.extend([f,f'{T}/g.wav'])
                 elif t=='GRUMBLE!':
-                    k+=1; f=f'{T}/{i}_{k}.wav'; toot(f,0.9,38,8); parts.extend([f,f'{T}/g.wav'])
+                    k+=1; f=f'{T}/{i}_{k}.wav'; fart(f,'rumble_01.mp3',0.8); parts.extend([f,f'{T}/g.wav'])
                 else: await add('nar', t.replace('?!','!').replace('Awww...','Awwww.'))
             for b in pn['b']:
                 txt=b[1].replace('3... 2... 1...','Three. Two. One.').replace('BEEP BOOP','Beep boop')
@@ -39,5 +44,4 @@ async def main():
     # cover
     await say('nar','Toots! Story idea by Alex.',f'{T}/c.wav')
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{T}/c.wav','-c:a','libmp3lame','-b:a','64k',f'{OUT}/p0.mp3'],check=True)
-    toot(f'{T}/flip.wav',0.0001+0.3,0,0)
 asyncio.run(main())
