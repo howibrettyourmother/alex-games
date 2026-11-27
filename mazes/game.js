@@ -773,5 +773,5 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(0.05,(ts-lastT
  if(overlay){BTN=BTN.filter(b=>b.o.keep);if(overlay.k==='pause')drawPause();else if(overlay.k==='chest')drawChestQ();else if(overlay.k==='win')drawWin()}
  if(DEBUG&&L){txt('par '+L.P.par+' lv'+SAVE.mathLvl,SW-COL-80,SH-14,14,'#fff')}}
 resize();requestAnimationFrame(frame);
-window.__AAM={get L(){return L},get scene(){return scene},get overlay(){return overlay},startLevel,goMap,SAVE,winLevel:()=>winLevel(),openChest:()=>openChest()};
+window.__AAM={get L(){return L},get scene(){return scene},get overlay(){return overlay},startLevel,goMap,SAVE,winLevel:()=>winLevel(),openChest:()=>openChest(),tap:(x,y)=>tapCell(x,y)};
 
