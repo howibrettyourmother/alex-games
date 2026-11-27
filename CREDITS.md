@@ -22,3 +22,6 @@ Tile chimes are synthesized tones. Voice clips are Piper TTS (offline).
 - Intro song and four world loops (Dino Jungle, Pirate Cove, Space Station, Robot Factory): ElevenLabs Music v2.5, generated Nov 27, 2026.
 - Voice lines: Kokoro TTS (am_puck for Alex, am_michael narrator). SFX: shared kids pack from adventure/.
 - Alex and Doodle art: the same vector character code as Alex & Doodle's Big Adventure. Tile art: AI-generated cartoon (no real photos).
+
+## Hub intro (Nov 27, 2026)
+The opening cinematic is a short skippable sizzle built from existing game art and song clips (Go, Alex, Go! plus a Toots hook), mixed with a free edge-tts greeting. The first open each day (America/New_York) plays the full ~12s version; later opens play a ~4s logo + greeting. The NEW! strip is filled from tiles marked `new` in the hub data. Tap anywhere skips; the first tap unlocks iOS audio.
