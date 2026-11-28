@@ -122,8 +122,8 @@ b.addEventListener('mousedown',down);b.addEventListener('mouseup',up);b.addEvent
 ['pointerdown','pointerup','click'].forEach(function(n){b.addEventListener(n,stop)});
 function add(){document.body.appendChild(b);document.body.appendChild(hint);watchOffl()}if(document.body)add();else addEventListener('DOMContentLoaded',add)})();</script>
 
-<script>/*bgm*/window.BGM_CFG={"id":"alex-doodle-adventure","base":"music/","v":"20261122bgm","intro":"intro","tracks":{"title":[48.0,1.0],"home":[48.0,1.0],"dino":[48.0,1.0],"volc":[48.0,1.0],"space":[48.0,1.0],"pirate":[48.0,1.0],"castle":[48.0,1.0],"robot":[48.0,1.0],"boss":[48.0,1.0]},"map":{"park":"home","cozy":"home","lull":"home","win":"home"},"pos":"left:10px;top:58px","poll":function(){var muted=false,speaking=!!(window.__vSpk&&window.__vSpk()),th="title";try{if(window.AUD){muted=!!AUD.muted;th=AUD.theme||th;if(AUD.speaking)speaking=true}}catch(e){}if(th==="none"||th==="off")return{area:"",muted:muted,speaking:speaking};return{area:th,muted:muted,speaking:speaking}}};</script>
-<script src="music/bgm.js?v=20261122bgm" defer></script>
+<script>/*bgm*/window.BGM_CFG={"vol":0.4,"gain":{"title":2.0,"home":2.0,"dino":2.0,"volc":2.0,"space":2.1,"pirate":2.1,"castle":2.0,"robot":1.9,"boss":2.0,"intro":0.1},"id":"alex-doodle-adventure","base":"music/","v":"20261128audio","intro":"intro","tracks":{"title":[48.0,1.0],"home":[48.0,1.0],"dino":[48.0,1.0],"volc":[48.0,1.0],"space":[48.0,1.0],"pirate":[48.0,1.0],"castle":[48.0,1.0],"robot":[48.0,1.0],"boss":[48.0,1.0]},"map":{"park":"home","cozy":"home","lull":"home","win":"home"},"pos":"left:10px;top:58px","poll":function(){var muted=false,speaking=!!(window.__vSpk&&window.__vSpk()),th="title";try{if(window.AUD){muted=!!AUD.muted;th=AUD.theme||th;if(AUD.speaking)speaking=true}}catch(e){}if(th==="none"||th==="off")return{area:"",muted:muted,speaking:speaking};return{area:th,muted:muted,speaking:speaking}}};</script>
+<script src="music/bgm.js?v=20261128audio" defer></script>
 <script src="audio/adv_map.js?v=20261120el2"></script>
 <script src="audio/pack.js?v=20261120el2"></script>
 <script>
@@ -134,7 +134,7 @@ function add(){document.body.appendChild(b);document.body.appendChild(hint);watc
   function wrap(obj,name,sfx){if(!obj||typeof obj[name]!=='function')return;var orig=obj[name];obj[name]=function(){try{if(window.KVX){KVX.sfx(sfx);return;}}catch(e){}try{return orig.apply(this,arguments);}catch(e){}};}
   function hookSfx(){
     var S=window.AUD&&AUD.SFX; if(!S)return;
-    [['click','ui_click'],['pop','pop'],['boing','boing'],['whoosh','whoosh'],['fanfare','win'],['cheer','win'],['jump','jump'],['hop','jump'],['hop2','jump'],['land','land'],['chime','correct'],['check','correct'],['sticker','star'],['treat','collect'],['honey','collect'],['splash','splash'],['beep','ui_click'],['sparkle','sparkle']].forEach(function(p){wrap(S,p[0],p[1]);});
+    [['click','ui_click'],['pop','pop'],['boing','boing'],['whoosh','whoosh'],['fanfare','win'],['cheer','win'],['jump','jump'],['hop','jump'],['hop2','jump'],['land','land'],['chime','correct'],['check','correct'],['sticker','star'],['treat','collect'],['honey','collect'],['splash','splash'],['beep','ui_click'],['sparkle','sparkle']].forEach(function(p){/*kfx: recorded SFX are bound in audio.js*/});
   }
   hookSfx(); setTimeout(hookSfx,400); setTimeout(hookSfx,1200);
   var _say=window.AUD&&AUD.say;
