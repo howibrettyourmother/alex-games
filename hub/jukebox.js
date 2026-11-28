@@ -2,7 +2,7 @@
 (function(){
   if(window.__JB)return;
   var songs=[
-    {title:"Toots! Game Song", art:"hub/toots.jpg", src:"/alex-games/toots/game/m/intro.m4a"},
+    {title:"Toots! Game Song", art:"hub/toots.jpg", src:"/alex-games/toots/song/toots-game-song.mp4", poster:"/alex-games/toots/song/toots-game-song-poster.jpg", kind:"video"},
     {title:"NEW! Toots!", art:"hub/toots.jpg", src:"/alex-games/toots/song/toots-song.mp4", poster:"/alex-games/toots/song/cover.jpg", kind:"video"},
     {title:"Zoe's Games", art:"/doodle-and-zoe/hub/cgi-doodle-boy.jpg", src:"/doodle-and-zoe/hub/videos/zoe-games-720p.mp4", poster:"/doodle-and-zoe/hub/videos/zoe-games-poster.jpg", kind:"video"},
     {title:"Doodle's Song", art:"/doodle-and-zoe/hub/doodles-song.jpg", src:"/doodle-and-zoe/hub/doodle-the-loaf-720p.mp4", kind:"video"},
