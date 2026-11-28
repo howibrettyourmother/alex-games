@@ -31,7 +31,7 @@ window.hubSave=persist;addEventListener('pagehide',persist);
 const AU={ctx:null,master:null,music:null,sfx:null,voice:null,buf:{},cur:null,curName:'',vsrc:null,unlocked:false};
 function actx(){if(AU.ctx)return AU.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  const c=AU.ctx=new AC();AU.master=c.createGain();AU.master.connect(c.destination);
+  const c=AU.ctx=new AC();AU.master=c.createGain();try{var lim=c.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.12;lim.connect(c.destination);AU.master.connect(lim)}catch(e){AU.master.connect(c.destination)}
   AU.music=c.createGain();AU.music.gain.value=0.55;AU.music.connect(AU.master);
   AU.sfx=c.createGain();AU.sfx.gain.value=0.7;AU.sfx.connect(AU.master);
   AU.voice=c.createGain();AU.voice.gain.value=1;AU.voice.connect(AU.master);
@@ -52,9 +52,9 @@ function sfx(n,o){o=o||{};const c=actx(),b=AU.buf['s_'+n];if(!c||!b||SAVE.muted)
   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.vol==null?1:o.vol;s.connect(g);g.connect(AU.sfx);s.start()}
 function tone(f,d,o){o=o||{};const c=actx();if(!c||SAVE.muted||c.state!=='running')return;const t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||0.18,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(AU.sfx);os.start(t);os.stop(t+d+0.05)}
-const JINGLE=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,0.22,{at:i*0.07,type:'triangle',vol:0.16}))};
-const DOOR=()=>{tone(110,0.7,{to:220,type:'sawtooth',vol:0.06});[523,659,784,1047].forEach((f,i)=>tone(f,0.35,{at:0.25+i*0.09,type:'triangle',vol:0.14}))};
-const STEP=()=>tone(180+R()*60,0.05,{type:'triangle',vol:0.035});
+const JINGLE=()=>{sfx('levelup',{vol:.9})};
+const DOOR=()=>{sfx('whoosh',{vol:.6});setTimeout(()=>sfx('star',{vol:.9}),240)};
+const STEP=()=>sfx('ui_tap',{vol:.16,rate:1+R()*.25});
 let vBusy=0;
 function say(k,force){const c=actx(),b=AU.buf['v_'+k];if(!c||!b||SAVE.muted)return false;const now=c.currentTime;if(!force&&now<vBusy)return false;
   if(AU.vsrc){try{AU.vsrc.stop()}catch(e){}}const s=c.createBufferSource();s.buffer=b;s.connect(AU.voice);s.start();AU.vsrc=s;vBusy=now+b.duration+0.25;
