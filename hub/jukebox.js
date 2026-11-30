@@ -2,6 +2,7 @@
 (function(){
   if(window.__JB)return;
   var songs=[
+    {title:"NEW! I Love You 2494", art:"hub/i-love-you-2494.jpg", src:"/doodle-and-zoe/hub/videos/i-love-you-2494-720p.mp4", poster:"/doodle-and-zoe/hub/videos/i-love-you-2494-poster.jpg", kind:"video"},
     {title:"NEW! Dad's Lullaby", art:"hub/dads-lullaby.jpg", src:"/doodle-and-zoe/hub/videos/dads-lullaby-720p.mp4?v=3", poster:"/doodle-and-zoe/hub/videos/dads-lullaby-poster.jpg?v=3", kind:"video"},
     {title:"Toots! Game Song", art:"hub/toots.jpg", src:"/alex-games/toots/game/m/intro.m4a"},
     {title:"NEW! Toots!", art:"hub/toots.jpg", src:"/alex-games/toots/song/toots-song.mp4", poster:"/alex-games/toots/song/cover.jpg", kind:"video"},
